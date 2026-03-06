@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Naat Tontine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=Cinzel:wght@700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --gold-dark: #9A7A30;
+      --terre: #8B3A2A;
+      --terre-light: #C4644F;
+      --deep: #1A1209;
+      --warm-bg: #FAF3E8;
+      --card-bg: #FFFDF7;
+      --text-main: #2A1A08;
+      --text-soft: #7A6145;
+      --green: #2D6A4F;
+      --green-light: #52B788;
+      --shadow: 0 8px 40px rgba(42,26,8,0.12);
+      --shadow-card: 0 4px 24px rgba(42,26,8,0.10);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--warm-bg); color: var(--text-main); }
+    body { overflow-x: hidden; }
+    #root { min-height: 100vh; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 10px; }
+
+    /* ANIMATIONS */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideLeft { from { opacity: 0; transform: translateX(32px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.04);} }
+    @keyframes shimmer { 0%{background-position:-400px 0} 100%{background-position:400px 0} }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .animate-in { animation: fadeIn 0.5s ease both; }
+    .animate-slide { animation: slideLeft 0.4s ease both; }
+
+    /* GLOBAL LAYOUT */
+    .app-wrapper { display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 260px; min-height: 100vh; background: var(--deep);
+      display: flex; flex-direction: column; padding: 0;
+      position: fixed; left: 0; top: 0; bottom: 0; z-index: 100;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-logo {
+      padding: 28px 24px 20px;
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+    }
+    .sidebar-logo .logo-icon {
+      width: 48px; height: 48px; background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-radius: 14px; display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 10px;
+      box-shadow: 0 4px 16px rgba(201,168,76,0.4);
+    }
+    .sidebar-logo h1 {
+      font-family: 'Cinzel', serif; font-size: 18px; color: var(--gold-light);
+      letter-spacing: 0.5px; line-height: 1.2;
+    }
+    .sidebar-logo p { font-size: 11px; color: rgba(255,255,255,0.35); margin-top: 3px; letter-spacing: 1px; text-transform: uppercase; }
+
+    .sidebar-nav { flex: 1; padding: 20px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      border-radius: 12px; cursor: pointer; transition: all 0.2s ease;
+      color: rgba(255,255,255,0.5); font-size: 14px; font-weight: 500;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: rgba(201,168,76,0.1); color: var(--gold-light); }
+    .nav-item.active { background: linear-gradient(135deg, rgba(201,168,76,0.25), rgba(201,168,76,0.1)); color: var(--gold-light); border: 1px solid rgba(201,168,76,0.25); }
+    .nav-item .icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+    .sidebar-footer {
+      padding: 16px 12px; border-top: 1px solid rgba(201,168,76,0.15);
+    }
+    .sidebar-footer p { font-size: 11px; color: rgba(255,255,255,0.2); text-align: center; }
+
+    /* MAIN CONTENT */
+    .main-content {
+      margin-left: 260px; flex: 1; padding: 32px 36px;
+      min-height: 100vh; transition: margin-left 0.3s ease;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 32px;
+    }
+    .topbar-left h2 { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--text-main); }
+    .topbar-left p { font-size: 13px; color: var(--text-soft); margin-top: 4px; }
+    .topbar-right { display: flex; gap: 12px; align-items: center; }
+
+    /* HAMBURGER */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; }
+    .hamburger span { width: 24px; height: 2px; background: var(--text-main); border-radius: 2px; transition: all 0.3s; }
+
+    /* STAT CARDS */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 32px; }
+    .stat-card {
+      background: var(--card-bg); border-radius: 20px; padding: 24px;
+      box-shadow: var(--shadow-card); position: relative; overflow: hidden;
+      border: 1px solid rgba(201,168,76,0.12); animation: fadeIn 0.5s ease both;
+    }
+    .stat-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    }
+    .stat-card.gold::before { background: linear-gradient(90deg, var(--gold), var(--gold-light)); }
+    .stat-card.green::before { background: linear-gradient(90deg, var(--green), var(--green-light)); }
+    .stat-card.terre::before { background: linear-gradient(90deg, var(--terre), var(--terre-light)); }
+    .stat-card.blue::before { background: linear-gradient(90deg, #3B6FBA, #6FA3EF); }
+
+    .stat-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 14px;
+    }
+    .stat-icon.gold { background: rgba(201,168,76,0.15); }
+    .stat-icon.green { background: rgba(45,106,79,0.15); }
+    .stat-icon.terre { background: rgba(139,58,42,0.15); }
+    .stat-icon.blue { background: rgba(59,111,186,0.15); }
+
+    .stat-label { font-size: 12px; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 600; }
+    .stat-value { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--text-main); margin-top: 6px; }
+    .stat-sub { font-size: 12px; color: var(--text-soft); margin-top: 4px; }
+
+    /* SECTION CARDS */
+    .section-card {
+      background: var(--card-bg); border-radius: 20px; padding: 28px;
+      box-shadow: var(--shadow-card); border: 1px solid rgba(201,168,76,0.1);
+      margin-bottom: 24px; animation: fadeIn 0.5s ease both;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700;
+      color: var(--text-main); margin-bottom: 6px; display: flex; align-items: center; gap: 10px;
+    }
+    .section-title span { font-size: 20px; }
+    .section-sub { font-size: 13px; color: var(--text-soft); margin-bottom: 24px; }
+
+    /* BUTTONS */
+    .btn {
+      padding: 11px 22px; border-radius: 12px; font-family: 'DM Sans', sans-serif;
+      font-size: 14px; font-weight: 600; border: none; cursor: pointer;
+      transition: all 0.2s ease; display: inline-flex; align-items: center; gap: 8px;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(201,168,76,0.35);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(201,168,76,0.45); }
+    .btn-secondary {
+      background: rgba(201,168,76,0.12); color: var(--gold-dark); border: 1px solid rgba(201,168,76,0.3);
+    }
+    .btn-secondary:hover { background: rgba(201,168,76,0.2); }
+    .btn-danger {
+      background: rgba(139,58,42,0.1); color: var(--terre); border: 1px solid rgba(139,58,42,0.2);
+    }
+    .btn-danger:hover { background: rgba(139,58,42,0.18); }
+    .btn-green {
+      background: linear-gradient(135deg, var(--green), #1B4332);
+      color: #fff; box-shadow: 0 4px 16px rgba(45,106,79,0.3);
+    }
+    .btn-green:hover { transform: translateY(-2px); }
+    .btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 8px; }
+
+    /* FORMS */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-label { font-size: 12px; font-weight: 600; color: var(--text-soft); text-transform: uppercase; letter-spacing: 0.7px; }
+    .form-input {
+      padding: 12px 16px; border-radius: 12px; border: 1.5px solid rgba(201,168,76,0.2);
+      background: rgba(201,168,76,0.04); font-family: 'DM Sans', sans-serif;
+      font-size: 14px; color: var(--text-main); transition: all 0.2s;
+      outline: none;
+    }
+    .form-input:focus { border-color: var(--gold); background: rgba(201,168,76,0.08); box-shadow: 0 0 0 3px rgba(201,168,76,0.12); }
+    .form-input::placeholder { color: #BFA98A; }
+    select.form-input { cursor: pointer; }
+
+    /* TABLE */
+    .table-wrapper { overflow-x: auto; border-radius: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead tr { background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(201,168,76,0.05)); }
+    thead th { padding: 14px 16px; text-align: left; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-soft); white-space: nowrap; }
+    tbody tr { border-top: 1px solid rgba(201,168,76,0.08); transition: background 0.15s; }
+    tbody tr:hover { background: rgba(201,168,76,0.05); }
+    tbody td { padding: 13px 16px; color: var(--text-main); vertical-align: middle; }
+    tbody td:last-child { white-space: nowrap; }
+
+    /* BADGE */
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 10px;
+      border-radius: 20px; font-size: 11px; font-weight: 600; letter-spacing: 0.3px;
+    }
+    .badge-green { background: rgba(45,106,79,0.12); color: var(--green); border: 1px solid rgba(45,106,79,0.2); }
+    .badge-gold { background: rgba(201,168,76,0.15); color: var(--gold-dark); border: 1px solid rgba(201,168,76,0.25); }
+    .badge-terre { background: rgba(139,58,42,0.1); color: var(--terre); border: 1px solid rgba(139,58,42,0.2); }
+
+    /* AVATAR */
+    .avatar {
+      width: 38px; height: 38px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 700; color: #fff; flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(201,168,76,0.3);
+    }
+    .member-cell { display: flex; align-items: center; gap: 12px; }
+    .member-info span { display: block; font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .member-info small { font-size: 11px; color: var(--text-soft); }
+
+    /* MODAL OVERLAY */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(26,18,9,0.6);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      z-index: 1000; padding: 20px; animation: fadeIn 0.25s ease;
+    }
+    .modal-box {
+      background: var(--card-bg); border-radius: 24px; padding: 32px;
+      width: 100%; max-width: 520px; box-shadow: 0 24px 80px rgba(42,26,8,0.25);
+      border: 1px solid rgba(201,168,76,0.15); animation: fadeIn 0.3s ease;
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--text-soft); margin-bottom: 24px; }
+    .modal-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px; flex-wrap: wrap; }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed; bottom: 24px; right: 24px; z-index: 9999;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .toast {
+      background: var(--deep); color: #fff; padding: 14px 20px; border-radius: 14px;
+      font-size: 14px; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25); animation: slideLeft 0.4s ease;
+      min-width: 260px; border-left: 3px solid var(--gold);
+    }
+    .toast.success { border-left-color: var(--green-light); }
+    .toast.error { border-left-color: var(--terre-light); }
+
+    /* EMPTY STATE */
+    .empty-state {
+      text-align: center; padding: 60px 20px;
+      color: var(--text-soft);
+    }
+    .empty-state .empty-icon { font-size: 48px; margin-bottom: 14px; opacity: 0.5; }
+    .empty-state p { font-size: 15px; max-width: 280px; margin: 0 auto 20px; }
+
+    /* SEARCH */
+    .search-bar {
+      position: relative; display: flex; align-items: center;
+    }
+    .search-bar input {
+      padding: 10px 16px 10px 40px; border-radius: 12px; border: 1.5px solid rgba(201,168,76,0.2);
+      background: rgba(201,168,76,0.04); font-family: 'DM Sans', sans-serif;
+      font-size: 14px; color: var(--text-main); outline: none; width: 100%; transition: all 0.2s;
+    }
+    .search-bar input:focus { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+    .search-icon { position: absolute; left: 13px; font-size: 16px; color: var(--text-soft); pointer-events: none; }
+
+    /* MONTH BADGE */
+    .month-badge {
+      display: inline-flex; padding: 5px 14px; border-radius: 20px;
+      background: linear-gradient(135deg, rgba(201,168,76,0.2), rgba(201,168,76,0.08));
+      border: 1px solid rgba(201,168,76,0.3); font-size: 13px; font-weight: 600;
+      color: var(--gold-dark);
+    }
+
+    /* PROGRESS BAR */
+    .progress-bar {
+      height: 6px; background: rgba(201,168,76,0.12); border-radius: 20px; overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-light));
+      border-radius: 20px; transition: width 0.6s ease;
+    }
+
+    /* RESPONSIVE SIDEBAR */
+    .sidebar-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(26,18,9,0.5);
+      z-index: 99; backdrop-filter: blur(2px);
+    }
+
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-overlay.show { display: block; }
+      .main-content { margin-left: 0; padding: 20px 16px; }
+      .hamburger { display: flex; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 480px) {
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .topbar-left h2 { font-size: 22px; }
+      .stat-value { font-size: 20px; }
+      .modal-box { padding: 24px 18px; }
+    }
+
+    /* DIVIDER */
+    .divider { height: 1px; background: rgba(201,168,76,0.1); margin: 20px 0; }
+
+    /* LOADING */
+    .loading-spin { width: 20px; height: 20px; border: 2px solid rgba(201,168,76,0.3); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.7s linear infinite; }
+
+    /* PATTERN BG */
+    .pattern-header {
+      background: var(--deep);
+      background-image:
+        radial-gradient(circle at 20% 50%, rgba(201,168,76,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(139,58,42,0.06) 0%, transparent 50%);
+      border-radius: 20px; padding: 28px 32px; margin-bottom: 28px;
+      position: relative; overflow: hidden;
+    }
+    .pattern-header::after {
+      content: '🏺'; position: absolute; right: 24px; bottom: -10px;
+      font-size: 80px; opacity: 0.07; transform: rotate(15deg);
+    }
+    .pattern-header h3 { font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin-bottom: 6px; }
+    .pattern-header .amount { font-family: 'Playfair Display', serif; font-size: 40px; font-weight: 900; color: #fff; }
+    .pattern-header .amount span { font-size: 20px; color: var(--gold-light); margin-left: 8px; }
+    .pattern-header p { color: rgba(255,255,255,0.45); font-size: 13px; margin-top: 6px; }
+
+    /* DETAIL PANEL */
+    .detail-panel {
+      background: linear-gradient(135deg, rgba(201,168,76,0.06), transparent);
+      border: 1px solid rgba(201,168,76,0.15); border-radius: 14px; padding: 18px;
+    }
+    .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(201,168,76,0.08); }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row .dr-label { font-size: 12px; color: var(--text-soft); font-weight: 500; }
+    .detail-row .dr-val { font-size: 14px; font-weight: 600; color: var(--text-main); }
+
+    /* TABS */
+    .tabs { display: flex; gap: 4px; background: rgba(201,168,76,0.08); padding: 4px; border-radius: 12px; margin-bottom: 24px; width: fit-content; }
+    .tab { padding: 8px 18px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: var(--text-soft); }
+    .tab.active { background: var(--card-bg); color: var(--text-main); box-shadow: 0 2px 8px rgba(42,26,8,0.08); }
+
+    /* COTISATION AMOUNT */
+    .cotisation-amount { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--green); }
+    .total-amount { font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700; color: var(--gold-dark); }
+  </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback } = React;
+
+// ─── UTILS ───────────────────────────────────────────────────────────────────
+const formatCFA = (n) => {
+  if (!n && n !== 0) return '—';
+  return new Intl.NumberFormat('fr-SN', { maximumFractionDigits: 0 }).format(n) + ' FCFA';
+};
+
+const MONTHS = [
+  'Janvier','Février','Mars','Avril','Mai','Juin',
+  'Juillet','Août','Septembre','Octobre','Novembre','Décembre'
+];
+const currentYear = new Date().getFullYear();
+const currentMonth = new Date().getMonth();
+
+const getInitials = (prenom, nom) => {
+  return ((prenom?.[0] || '') + (nom?.[0] || '')).toUpperCase();
+};
+
+const generateId = () => Math.random().toString(36).slice(2, 10);
+
+const AVATARCOLORS = [
+  'linear-gradient(135deg,#C9A84C,#9A7A30)',
+  'linear-gradient(135deg,#2D6A4F,#1B4332)',
+  'linear-gradient(135deg,#8B3A2A,#5C2118)',
+  'linear-gradient(135deg,#3B6FBA,#1D3F73)',
+  'linear-gradient(135deg,#7B4F9E,#4A2D6A)',
+];
+const getAvatarColor = (id) => AVATARCOLORS[id?.charCodeAt?.(0) % AVATARCOLORS.length] || AVATARCOLORS[0];
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function Toast({ toasts, removeToast }) {
+  return (
+    <div className="toast-container">
+      {toasts.map(t => (
+        <div key={t.id} className={`toast ${t.type}`}>
+          <span>{t.type === 'success' ? '✅' : t.type === 'error' ? '❌' : 'ℹ️'}</span>
+          <span>{t.message}</span>
+          <span onClick={() => removeToast(t.id)} style={{marginLeft:'auto',cursor:'pointer',opacity:0.5}}>✕</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─── MAIN APP ─────────────────────────────────────────────────────────────────
+function App() {
+  const [page, setPage] = useState('dashboard');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [members, setMembers] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('nt_members') || '[]'); } catch { return []; }
+  });
+  const [cotisations, setCotisations] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('nt_cotisations') || '[]'); } catch { return []; }
+  });
+  const [toasts, setToasts] = useState([]);
+  const [selectedMember, setSelectedMember] = useState(null);
+  const [modalType, setModalType] = useState(null);
+
+  useEffect(() => { localStorage.setItem('nt_members', JSON.stringify(members)); }, [members]);
+  useEffect(() => { localStorage.setItem('nt_cotisations', JSON.stringify(cotisations)); }, [cotisations]);
+
+  const addToast = useCallback((message, type = 'success') => {
+    const id = generateId();
+    setToasts(t => [...t, { id, message, type }]);
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 3500);
+  }, []);
+  const removeToast = useCallback((id) => setToasts(t => t.filter(x => x.id !== id)), []);
+
+  const totalCaisse = cotisations.reduce((s, c) => s + (parseFloat(c.montant) || 0), 0);
+  const totalMembres = members.length;
+  const cotisCeMois = cotisations.filter(c => c.mois === currentMonth && c.annee === currentYear).length;
+
+  const getMemberTotal = (memberId) =>
+    cotisations.filter(c => c.memberId === memberId).reduce((s, c) => s + (parseFloat(c.montant) || 0), 0);
+
+  const navItems = [
+    { id: 'dashboard', icon: '🏠', label: 'Tableau de bord' },
+    { id: 'members', icon: '👥', label: 'Membres' },
+    { id: 'cotisations', icon: '💰', label: 'Cotisations' },
+    { id: 'caisse', icon: '🏦', label: 'Caisse' },
+  ];
+
+  return (
+    <div className="app-wrapper">
+      {/* SIDEBAR OVERLAY */}
+      <div className={`sidebar-overlay ${sidebarOpen ? 'show' : ''}`} onClick={() => setSidebarOpen(false)} />
+
+      {/* SIDEBAR */}
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
+        <div className="sidebar-logo">
+          <div className="logo-icon">🪙</div>
+          <h1>Naat Tontine</h1>
+          <p>Épargne solidaire</p>
+        </div>
+        <nav className="sidebar-nav">
+          {navItems.map(item => (
+            <div
+              key={item.id}
+              className={`nav-item ${page === item.id ? 'active' : ''}`}
+              onClick={() => { setPage(item.id); setSidebarOpen(false); }}
+            >
+              <span className="icon">{item.icon}</span>
+              <span>{item.label}</span>
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-footer">
+          <p>🇸🇳 Conçu pour le Sénégal</p>
+          <p style={{marginTop:'4px'}}>Naat Tontine © {currentYear}</p>
+        </div>
+      </aside>
+
+      {/* MAIN */}
+      <main className="main-content">
+        {/* TOPBAR */}
+        <div className="topbar">
+          <div style={{display:'flex',alignItems:'center',gap:'14px'}}>
+            <div className="hamburger" onClick={() => setSidebarOpen(!sidebarOpen)}>
+              <span /><span /><span />
+            </div>
+            <div className="topbar-left">
+              <h2>{navItems.find(n => n.id === page)?.label || 'Naat Tontine'}</h2>
+              <p>{MONTHS[currentMonth]} {currentYear}</p>
+            </div>
+          </div>
+          <div className="topbar-right">
+            {page === 'members' && (
+              <button className="btn btn-primary" onClick={() => setModalType('addMember')}>
+                <span>+</span> Nouveau membre
+              </button>
+            )}
+            {page === 'cotisations' && (
+              <button className="btn btn-green" onClick={() => setModalType('addCotisation')}>
+                <span>💰</span> Enregistrer
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* PAGES */}
+        {page === 'dashboard' && <Dashboard members={members} cotisations={cotisations} totalCaisse={totalCaisse} totalMembres={totalMembres} cotisCeMois={cotisCeMois} setPage={setPage} getMemberTotal={getMemberTotal} />}
+        {page === 'members' && <Members members={members} setMembers={setMembers} getMemberTotal={getMemberTotal} addToast={addToast} modalType={modalType} setModalType={setModalType} cotisations={cotisations} setCotisations={setCotisations} setSelectedMember={setSelectedMember} selectedMember={selectedMember} />}
+        {page === 'cotisations' && <Cotisations members={members} cotisations={cotisations} setCotisations={setCotisations} addToast={addToast} modalType={modalType} setModalType={setModalType} />}
+        {page === 'caisse' && <Caisse members={members} cotisations={cotisations} totalCaisse={totalCaisse} getMemberTotal={getMemberTotal} />}
+      </main>
+
+      <Toast toasts={toasts} removeToast={removeToast} />
+    </div>
+  );
+}
+
+// ─── DASHBOARD ────────────────────────────────────────────────────────────────
+function Dashboard({ members, cotisations, totalCaisse, totalMembres, cotisCeMois, setPage, getMemberTotal }) {
+  const derniersCotisants = [...cotisations].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0,5);
+  const topMembres = [...members].sort((a,b) => getMemberTotal(b.id) - getMemberTotal(a.id)).slice(0,4);
+  const membresActifs = members.filter(m => cotisations.some(c => c.memberId === m.id && c.mois === currentMonth && c.annee === currentYear));
+
+  return (
+    <div>
+      {/* HERO CARD */}
+      <div className="pattern-header animate-in">
+        <h3>Caisse Totale</h3>
+        <div className="amount">{new Intl.NumberFormat('fr-SN',{maximumFractionDigits:0}).format(totalCaisse)}<span>FCFA</span></div>
+        <p>Dernière mise à jour : {new Date().toLocaleDateString('fr-SN',{day:'2-digit',month:'long',year:'numeric'})}</p>
+      </div>
+
+      {/* STATS */}
+      <div className="stats-grid">
+        <div className="stat-card gold animate-in" style={{animationDelay:'0.05s'}}>
+          <div className="stat-icon gold">👥</div>
+          <div className="stat-label">Membres</div>
+          <div className="stat-value">{totalMembres}</div>
+          <div className="stat-sub">inscrits</div>
+        </div>
+        <div className="stat-card green animate-in" style={{animationDelay:'0.1s'}}>
+          <div className="stat-icon green">📅</div>
+          <div className="stat-label">Ce mois</div>
+          <div className="stat-value">{cotisCeMois}</div>
+          <div className="stat-sub">cotisations enregistrées</div>
+        </div>
+        <div className="stat-card terre animate-in" style={{animationDelay:'0.15s'}}>
+          <div className="stat-icon terre">✅</div>
+          <div className="stat-label">Actifs / Mois</div>
+          <div className="stat-value">{membresActifs.length}</div>
+          <div className="stat-sub">membres ont cotisé</div>
+        </div>
+        <div className="stat-card blue animate-in" style={{animationDelay:'0.2s'}}>
+          <div className="stat-icon blue">📊</div>
+          <div className="stat-label">Total cotis.</div>
+          <div className="stat-value">{cotisations.length}</div>
+          <div className="stat-sub">toutes périodes</div>
+        </div>
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(300px,1fr))',gap:'20px'}}>
+        {/* DERNIÈRES COTISATIONS */}
+        <div className="section-card animate-in" style={{animationDelay:'0.25s'}}>
+          <div className="section-title"><span>💰</span> Dernières Cotisations</div>
+          <div className="section-sub">Les 5 plus récentes</div>
+          {derniersCotisants.length === 0 ? (
+            <div className="empty-state"><div className="empty-icon">💳</div><p>Aucune cotisation enregistrée</p></div>
+          ) : (
+            <div style={{display:'flex',flexDirection:'column',gap:'12px'}}>
+              {derniersCotisants.map(c => {
+                const m = members.find(x => x.id === c.memberId);
+                return (
+                  <div key={c.id} style={{display:'flex',alignItems:'center',gap:'12px',padding:'12px',borderRadius:'12px',background:'rgba(201,168,76,0.04)',border:'1px solid rgba(201,168,76,0.1)'}}>
+                    <div className="avatar" style={{background:getAvatarColor(c.memberId)}}>
+                      {m ? getInitials(m.prenom, m.nom) : '?'}
+                    </div>
+                    <div style={{flex:1}}>
+                      <div style={{fontWeight:600,fontSize:'14px'}}>{m ? `${m.prenom} ${m.nom}` : 'Inconnu'}</div>
+                      <div style={{fontSize:'11px',color:'var(--text-soft)'}}>{MONTHS[c.mois]} {c.annee}</div>
+                    </div>
+                    <div className="cotisation-amount">{formatCFA(c.montant)}</div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* TOP MEMBRES */}
+        <div className="section-card animate-in" style={{animationDelay:'0.3s'}}>
+          <div className="section-title"><span>🏆</span> Top Membres</div>
+          <div className="section-sub">Par total cumulé</div>
+          {topMembres.length === 0 ? (
+            <div className="empty-state"><div className="empty-icon">🏆</div><p>Ajoutez des membres</p></div>
+          ) : topMembres.map((m, i) => {
+            const total = getMemberTotal(m.id);
+            const max = getMemberTotal(topMembres[0].id) || 1;
+            return (
+              <div key={m.id} style={{marginBottom:'16px'}}>
+                <div style={{display:'flex',alignItems:'center',gap:'10px',marginBottom:'6px'}}>
+                  <div style={{width:'22px',height:'22px',borderRadius:'50%',background:'rgba(201,168,76,0.15)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'12px',fontWeight:700,color:'var(--gold-dark)'}}>
+                    {i+1}
+                  </div>
+                  <div className="avatar" style={{width:'32px',height:'32px',fontSize:'12px',background:getAvatarColor(m.id)}}>
+                    {getInitials(m.prenom, m.nom)}
+                  </div>
+                  <div style={{flex:1}}>
+                    <div style={{fontWeight:600,fontSize:'13px'}}>{m.prenom} {m.nom}</div>
+                  </div>
+                  <div className="total-amount">{formatCFA(total)}</div>
+                </div>
+                <div className="progress-bar">
+                  <div className="progress-fill" style={{width:`${Math.round((total/max)*100)}%`}} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MEMBERS ──────────────────────────────────────────────────────────────────
+function Members({ members, setMembers, getMemberTotal, addToast, modalType, setModalType, cotisations, setCotisations, setSelectedMember, selectedMember }) {
+  const [search, setSearch] = useState('');
+  const [form, setForm] = useState({ numeroCarte:'', prenom:'', nom:'', dateNaissance:'' });
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
+  const [viewMember, setViewMember] = useState(null);
+
+  const filtered = members.filter(m =>
+    `${m.prenom} ${m.nom} ${m.numeroCarte}`.toLowerCase().includes(search.toLowerCase())
+  );
+
+  const handleAdd = () => {
+    if (!form.numeroCarte || !form.prenom || !form.nom || !form.dateNaissance) {
+      addToast('Veuillez remplir tous les champs.', 'error'); return;
+    }
+    if (members.some(m => m.numeroCarte === form.numeroCarte)) {
+      addToast('Ce numéro de carte existe déjà.', 'error'); return;
+    }
+    const newMember = { ...form, id: generateId() };
+    setMembers(prev => [...prev, newMember]);
+    setForm({ numeroCarte:'', prenom:'', nom:'', dateNaissance:'' });
+    setModalType(null);
+    addToast(`${form.prenom} ${form.nom} ajouté(e) avec succès !`, 'success');
+  };
+
+  const handleDelete = (id) => {
+    setMembers(prev => prev.filter(m => m.id !== id));
+    setCotisations(prev => prev.filter(c => c.memberId !== id));
+    setDeleteConfirm(null);
+    addToast('Membre supprimé.', 'success');
+  };
+
+  return (
+    <div>
+      <div className="section-card">
+        <div style={{display:'flex',alignItems:'center',gap:'16px',marginBottom:'20px',flexWrap:'wrap'}}>
+          <div className="search-bar" style={{flex:1,minWidth:'200px'}}>
+            <span className="search-icon">🔍</span>
+            <input placeholder="Rechercher un membre..." value={search} onChange={e => setSearch(e.target.value)} />
+          </div>
+          <span className="badge badge-gold">{filtered.length} membre{filtered.length !== 1 ? 's' : ''}</span>
+        </div>
+
+        <div className="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Membre</th>
+                <th>N° Carte</th>
+                <th>Date Naissance</th>
+                <th>Total Cotisé</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr><td colSpan={6}>
+                  <div className="empty-state">
+                    <div className="empty-icon">👥</div>
+                    <p>{search ? 'Aucun résultat trouvé' : 'Aucun membre inscrit'}</p>
+                    {!search && <button className="btn btn-primary" onClick={() => setModalType('addMember')}>Ajouter un membre</button>}
+                  </div>
+                </td></tr>
+              ) : filtered.map(m => {
+                const total = getMemberTotal(m.id);
+                const actif = cotisations.some(c => c.memberId === m.id && c.mois === currentMonth && c.annee === currentYear);
+                return (
+                  <tr key={m.id}>
+                    <td>
+                      <div className="member-cell">
+                        <div className="avatar" style={{background:getAvatarColor(m.id)}}>{getInitials(m.prenom, m.nom)}</div>
+                        <div className="member-info">
+                          <span>{m.prenom} {m.nom}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span style={{fontFamily:'monospace',fontSize:'13px',background:'rgba(201,168,76,0.1)',padding:'3px 8px',borderRadius:'6px',color:'var(--gold-dark)',fontWeight:600}}>{m.numeroCarte}</span></td>
+                    <td style={{color:'var(--text-soft)',fontSize:'13px'}}>{new Date(m.dateNaissance).toLocaleDateString('fr-SN')}</td>
+                    <td><span className="total-amount">{formatCFA(total)}</span></td>
+                    <td>
+                      {actif
+                        ? <span className="badge badge-green">✅ Cotisé</span>
+                        : <span className="badge badge-terre">⏳ En attente</span>
+                      }
+                    </td>
+                    <td>
+                      <div style={{display:'flex',gap:'6px'}}>
+                        <button className="btn btn-secondary btn-sm" onClick={() => setViewMember(m)}>👁 Détails</button>
+                        <button className="btn btn-danger btn-sm" onClick={() => setDeleteConfirm(m)}>🗑</button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ADD MEMBER MODAL */}
+      {modalType === 'addMember' && (
+        <div className="modal-overlay" onClick={e => { if(e.target === e.currentTarget) setModalType(null); }}>
+          <div className="modal-box">
+            <div className="modal-title">➕ Nouveau Membre</div>
+            <div className="modal-sub">Renseignez les informations du membre</div>
+            <div className="form-grid">
+              <div className="form-group" style={{gridColumn:'1/-1'}}>
+                <label className="form-label">Numéro de Carte d'Identité</label>
+                <input className="form-input" placeholder="Ex: 1234567890123" value={form.numeroCarte}
+                  onChange={e => setForm(f => ({...f, numeroCarte: e.target.value}))} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Prénom</label>
+                <input className="form-input" placeholder="Prénom" value={form.prenom}
+                  onChange={e => setForm(f => ({...f, prenom: e.target.value}))} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Nom de famille</label>
+                <input className="form-input" placeholder="Nom" value={form.nom}
+                  onChange={e => setForm(f => ({...f, nom: e.target.value}))} />
+              </div>
+              <div className="form-group" style={{gridColumn:'1/-1'}}>
+                <label className="form-label">Date de Naissance</label>
+                <input className="form-input" type="date" value={form.dateNaissance}
+                  onChange={e => setForm(f => ({...f, dateNaissance: e.target.value}))} />
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button className="btn btn-secondary" onClick={() => setModalType(null)}>Annuler</button>
+              <button className="btn btn-primary" onClick={handleAdd}>✅ Ajouter le membre</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW MEMBER MODAL */}
+      {viewMember && (
+        <div className="modal-overlay" onClick={e => { if(e.target === e.currentTarget) setViewMember(null); }}>
+          <div className="modal-box">
+            <div style={{display:'flex',alignItems:'center',gap:'16px',marginBottom:'20px'}}>
+              <div className="avatar" style={{width:'56px',height:'56px',fontSize:'20px',background:getAvatarColor(viewMember.id)}}>
+                {getInitials(viewMember.prenom, viewMember.nom)}
+              </div>
+              <div>
+                <div className="modal-title" style={{marginBottom:'2px'}}>{viewMember.prenom} {viewMember.nom}</div>
+                <span className="badge badge-gold">🪪 {viewMember.numeroCarte}</span>
+              </div>
+            </div>
+            <div className="detail-panel" style={{marginBottom:'20px'}}>
+              <div className="detail-row"><span className="dr-label">Date de naissance</span><span className="dr-val">{new Date(viewMember.dateNaissance).toLocaleDateString('fr-SN',{day:'2-digit',month:'long',year:'numeric'})}</span></div>
+              <div className="detail-row"><span className="dr-label">Total cotisé</span><span className="dr-val" style={{color:'var(--gold-dark)'}}>{formatCFA(getMemberTotal(viewMember.id))}</span></div>
+              <div className="detail-row"><span className="dr-label">Nombre de cotisations</span><span className="dr-val">{cotisations.filter(c => c.memberId === viewMember.id).length}</span></div>
+            </div>
+            <div className="section-title" style={{fontSize:'15px',marginBottom:'12px'}}><span>📋</span> Historique</div>
+            <div style={{maxHeight:'200px',overflowY:'auto',display:'flex',flexDirection:'column',gap:'8px'}}>
+              {cotisations.filter(c => c.memberId === viewMember.id).sort((a,b) => new Date(b.date)-new Date(a.date)).map(c => (
+                <div key={c.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 14px',borderRadius:'10px',background:'rgba(201,168,76,0.06)',border:'1px solid rgba(201,168,76,0.1)'}}>
+                  <span style={{fontSize:'13px',color:'var(--text-soft)'}}>{MONTHS[c.mois]} {c.annee}</span>
+                  <span className="cotisation-amount">{formatCFA(c.montant)}</span>
+                </div>
+              ))}
+              {cotisations.filter(c => c.memberId === viewMember.id).length === 0 && <p style={{color:'var(--text-soft)',fontSize:'13px',textAlign:'center',padding:'16px'}}>Aucune cotisation enregistrée</p>}
+            </div>
+            <div className="modal-actions">
+              <button className="btn btn-secondary" onClick={() => setViewMember(null)}>Fermer</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRM */}
+      {deleteConfirm && (
+        <div className="modal-overlay" onClick={e => { if(e.target === e.currentTarget) setDeleteConfirm(null); }}>
+          <div className="modal-box" style={{maxWidth:'400px',textAlign:'center'}}>
+            <div style={{fontSize:'48px',marginBottom:'12px'}}>⚠️</div>
+            <div className="modal-title">Supprimer ce membre ?</div>
+            <div className="modal-sub" style={{marginBottom:'0'}}>
+              <strong>{deleteConfirm.prenom} {deleteConfirm.nom}</strong> et toutes ses cotisations seront supprimés définitivement.
+            </div>
+            <div className="modal-actions" style={{justifyContent:'center',marginTop:'20px'}}>
+              <button className="btn btn-secondary" onClick={() => setDeleteConfirm(null)}>Annuler</button>
+              <button className="btn btn-danger" onClick={() => handleDelete(deleteConfirm.id)}>🗑 Supprimer</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── COTISATIONS ──────────────────────────────────────────────────────────────
+function Cotisations({ members, cotisations, setCotisations, addToast, modalType, setModalType }) {
+  const [form, setForm] = useState({ memberId:'', montant:'', mois: currentMonth, annee: currentYear });
+  const [filterMois, setFilterMois] = useState(currentMonth);
+  const [filterAnnee, setFilterAnnee] = useState(currentYear);
+  const [search, setSearch] = useState('');
+  const [deleteId, setDeleteId] = useState(null);
+
+  const years = Array.from({length: 5}, (_, i) => currentYear - 2 + i);
+
+  const filtered = cotisations.filter(c => {
+    const m = members.find(x => x.id === c.memberId);
+    const matchSearch = !search || (m && `${m.prenom} ${m.nom}`.toLowerCase().includes(search.toLowerCase()));
+    const matchMois = c.mois === filterMois && c.annee === filterAnnee;
+    return matchSearch && matchMois;
+  });
+
+  const totalFiltered = filtered.reduce((s,c) => s + (parseFloat(c.montant)||0), 0);
+
+  const handleAdd = () => {
+    if (!form.memberId || !form.montant || form.montant <= 0) {
+      addToast('Sélectionnez un membre et entrez un montant valide.', 'error'); return;
+    }
+    const existing = cotisations.find(c => c.memberId === form.memberId && c.mois === parseInt(form.mois) && c.annee === parseInt(form.annee));
+    if (existing) {
+      addToast('Ce membre a déjà cotisé pour cette période.', 'error'); return;
+    }
+    const m = members.find(x => x.id === form.memberId);
+    const newC = { id: generateId(), memberId: form.memberId, montant: parseFloat(form.montant), mois: parseInt(form.mois), annee: parseInt(form.annee), date: new Date().toISOString() };
+    setCotisations(prev => [...prev, newC]);
+    setModalType(null);
+    setForm({ memberId:'', montant:'', mois: currentMonth, annee: currentYear });
+    addToast(`Cotisation de ${m?.prenom} ${m?.nom} enregistrée !`, 'success');
+  };
+
+  const handleDelete = (id) => {
+    setCotisations(prev => prev.filter(c => c.id !== id));
+    setDeleteId(null);
+    addToast('Cotisation supprimée.', 'success');
+  };
+
+  return (
+    <div>
+      {/* FILTER BAR */}
+      <div className="section-card" style={{marginBottom:'16px'}}>
+        <div style={{display:'flex',gap:'12px',flexWrap:'wrap',alignItems:'center'}}>
+          <select className="form-input" value={filterMois} onChange={e => setFilterMois(parseInt(e.target.value))} style={{width:'auto'}}>
+            {MONTHS.map((m,i) => <option key={i} value={i}>{m}</option>)}
+          </select>
+          <select className="form-input" value={filterAnnee} onChange={e => setFilterAnnee(parseInt(e.target.value))} style={{width:'auto'}}>
+            {years.map(y => <option key={y} value={y}>{y}</option>)}
+          </select>
+          <div className="search-bar" style={{flex:1,minWidth:'180px'}}>
+            <span className="search-icon">🔍</span>
+            <input placeholder="Rechercher un membre..." value={search} onChange={e => setSearch(e.target.value)} />
+          </div>
+          <div className="month-badge">{MONTHS[filterMois]} {filterAnnee}</div>
+        </div>
+      </div>
+
+      {/* TOTAL MONTH */}
+      <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(200px,1fr))',gap:'16px',marginBottom:'20px'}}>
+        <div className="stat-card green">
+          <div className="stat-icon green">💰</div>
+          <div className="stat-label">Total du mois</div>
+          <div className="stat-value" style={{fontSize:'20px'}}>{formatCFA(totalFiltered)}</div>
+          <div className="stat-sub">{filtered.length} cotisation{filtered.length !== 1 ? 's' : ''}</div>
+        </div>
+        <div className="stat-card gold">
+          <div className="stat-icon gold">👥</div>
+          <div className="stat-label">Membres ayant cotisé</div>
+          <div className="stat-value">{filtered.length}</div>
+          <div className="stat-sub">sur {members.length} membres</div>
+        </div>
+      </div>
+
+      {/* TABLE */}
+      <div className="section-card">
+        <div className="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Membre</th>
+                <th>N° Carte</th>
+                <th>Période</th>
+                <th>Montant</th>
+                <th>Date enreg.</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.length === 0 ? (
+                <tr><td colSpan={6}>
+                  <div className="empty-state">
+                    <div className="empty-icon">💳</div>
+                    <p>Aucune cotisation pour cette période</p>
+                    <button className="btn btn-green" onClick={() => setModalType('addCotisation')}>+ Enregistrer une cotisation</button>
+                  </div>
+                </td></tr>
+              ) : filtered.sort((a,b) => new Date(b.date)-new Date(a.date)).map(c => {
+                const m = members.find(x => x.id === c.memberId);
+                return (
+                  <tr key={c.id}>
+                    <td>
+                      <div className="member-cell">
+                        <div className="avatar" style={{background:getAvatarColor(c.memberId)}}>{m ? getInitials(m.prenom, m.nom) : '?'}</div>
+                        <div className="member-info">
+                          <span>{m ? `${m.prenom} ${m.nom}` : '—'}</span>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span style={{fontFamily:'monospace',fontSize:'13px',background:'rgba(201,168,76,0.1)',padding:'3px 8px',borderRadius:'6px',color:'var(--gold-dark)',fontWeight:600}}>{m?.numeroCarte || '—'}</span></td>
+                    <td><span className="month-badge">{MONTHS[c.mois]} {c.annee}</span></td>
+                    <td><span className="cotisation-amount">{formatCFA(c.montant)}</span></td>
+                    <td style={{color:'var(--text-soft)',fontSize:'12px'}}>{new Date(c.date).toLocaleDateString('fr-SN')}</td>
+                    <td>
+                      <button className="btn btn-danger btn-sm" onClick={() => setDeleteId(c.id)}>🗑</button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ADD COTISATION MODAL */}
+      {modalType === 'addCotisation' && (
+        <div className="modal-overlay" onClick={e => { if(e.target === e.currentTarget) setModalType(null); }}>
+          <div className="modal-box">
+            <div className="modal-title">💰 Enregistrer une Cotisation</div>
+            <div className="modal-sub">Sélectionnez le membre et entrez le montant en FCFA</div>
+            <div className="form-grid">
+              <div className="form-group" style={{gridColumn:'1/-1'}}>
+                <label className="form-label">Membre</label>
+                <select className="form-input" value={form.memberId} onChange={e => setForm(f=>({...f,memberId:e.target.value}))}>
+                  <option value="">-- Choisir un membre --</option>
+                  {members.map(m => (
+                    <option key={m.id} value={m.id}>{m.prenom} {m.nom} — {m.numeroCarte}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Mois</label>
+                <select className="form-input" value={form.mois} onChange={e => setForm(f=>({...f,mois:parseInt(e.target.value)}))}>
+                  {MONTHS.map((m,i) => <option key={i} value={i}>{m}</option>)}
+                </select>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Année</label>
+                <select className="form-input" value={form.annee} onChange={e => setForm(f=>({...f,annee:parseInt(e.target.value)}))}>
+                  {years.map(y => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </div>
+              <div className="form-group" style={{gridColumn:'1/-1'}}>
+                <label className="form-label">Montant (FCFA)</label>
+                <input className="form-input" type="number" placeholder="Ex: 25000" min="0" value={form.montant}
+                  onChange={e => setForm(f=>({...f,montant:e.target.value}))} />
+                {form.montant > 0 && <div style={{fontSize:'12px',color:'var(--green)',marginTop:'4px',fontWeight:600}}>= {formatCFA(parseFloat(form.montant))}</div>}
+              </div>
+            </div>
+            <div className="modal-actions">
+              <button className="btn btn-secondary" onClick={() => setModalType(null)}>Annuler</button>
+              <button className="btn btn-green" onClick={handleAdd}>✅ Enregistrer</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DELETE CONFIRM */}
+      {deleteId && (
+        <div className="modal-overlay" onClick={e => { if(e.target === e.currentTarget) setDeleteId(null); }}>
+          <div className="modal-box" style={{maxWidth:'380px',textAlign:'center'}}>
+            <div style={{fontSize:'40px',marginBottom:'12px'}}>🗑️</div>
+            <div className="modal-title">Supprimer ?</div>
+            <div className="modal-sub">Cette cotisation sera définitivement supprimée.</div>
+            <div className="modal-actions" style={{justifyContent:'center'}}>
+              <button className="btn btn-secondary" onClick={() => setDeleteId(null)}>Annuler</button>
+              <button className="btn btn-danger" onClick={() => handleDelete(deleteId)}>Supprimer</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── CAISSE ───────────────────────────────────────────────────────────────────
+function Caisse({ members, cotisations, totalCaisse, getMemberTotal }) {
+  const [filterAnnee, setFilterAnnee] = useState(currentYear);
+  const years = Array.from({length: 5}, (_, i) => currentYear - 2 + i);
+
+  const monthlyTotals = MONTHS.map((m, i) =>
+    cotisations.filter(c => c.mois === i && c.annee === filterAnnee).reduce((s,c) => s + (parseFloat(c.montant)||0), 0)
+  );
+  const maxMonthly = Math.max(...monthlyTotals, 1);
+
+  const memberSummary = members.map(m => ({
+    ...m,
+    total: getMemberTotal(m.id),
+    count: cotisations.filter(c => c.memberId === m.id).length
+  })).sort((a,b) => b.total - a.total);
+
+  return (
+    <div>
+      {/* HERO */}
+      <div className="pattern-header animate-in">
+        <h3>🏦 Caisse Globale</h3>
+        <div className="amount">{new Intl.NumberFormat('fr-SN',{maximumFractionDigits:0}).format(totalCaisse)}<span>FCFA</span></div>
+        <p>Cumul de toutes les cotisations • {cotisations.length} opération{cotisations.length !== 1 ? 's' : ''}</p>
+      </div>
+
+      {/* YEAR FILTER */}
+      <div style={{display:'flex',alignItems:'center',gap:'12px',marginBottom:'20px'}}>
+        <span style={{fontSize:'13px',color:'var(--text-soft)',fontWeight:600}}>Année :</span>
+        <div className="tabs">
+          {years.map(y => (
+            <div key={y} className={`tab ${filterAnnee === y ? 'active' : ''}`} onClick={() => setFilterAnnee(y)}>{y}</div>
+          ))}
+        </div>
+      </div>
+
+      {/* MONTHLY CHART */}
+      <div className="section-card animate-in">
+        <div className="section-title"><span>📊</span> Cotisations mensuelles — {filterAnnee}</div>
+        <div className="section-sub">Répartition par mois</div>
+        <div style={{display:'flex',gap:'8px',alignItems:'flex-end',height:'120px',padding:'0 4px'}}>
+          {monthlyTotals.map((total, i) => (
+            <div key={i} style={{flex:1,display:'flex',flexDirection:'column',alignItems:'center',gap:'4px'}}>
+              <div style={{
+                width:'100%', borderRadius:'6px 6px 2px 2px',
+                background: i === currentMonth && filterAnnee === currentYear
+                  ? 'linear-gradient(180deg, var(--gold), var(--gold-dark))'
+                  : 'linear-gradient(180deg, rgba(201,168,76,0.4), rgba(201,168,76,0.15))',
+                height:`${Math.max(4, (total/maxMonthly)*100)}%`,
+                transition:'height 0.6s ease',
+                minHeight: '4px',
+                position:'relative'
+              }}>
+                {total > 0 && <div style={{position:'absolute',top:'-18px',left:'50%',transform:'translateX(-50%)',fontSize:'9px',fontWeight:700,color:'var(--gold-dark)',whiteSpace:'nowrap'}}>{total >= 1000000 ? (total/1000000).toFixed(1)+'M' : total >= 1000 ? (total/1000).toFixed(0)+'k' : total}</div>}
+              </div>
+              <div style={{fontSize:'9px',color:'var(--text-soft)',fontWeight:600}}>{MONTHS[i].slice(0,3)}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* MEMBER BREAKDOWN */}
+      <div className="section-card animate-in" style={{animationDelay:'0.15s'}}>
+        <div className="section-title"><span>👥</span> Solde par membre</div>
+        <div className="section-sub">Total cumulé de chaque membre toutes périodes</div>
+        {memberSummary.length === 0 ? (
+          <div className="empty-state"><div className="empty-icon">👥</div><p>Aucun membre inscrit</p></div>
+        ) : (
+          <div className="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Membre</th>
+                  <th>N° Carte</th>
+                  <th>Cotisations</th>
+                  <th>Total cumulé</th>
+                  <th>% de la caisse</th>
+                </tr>
+              </thead>
+              <tbody>
+                {memberSummary.map((m, i) => {
+                  const pct = totalCaisse ? ((m.total / totalCaisse) * 100).toFixed(1) : 0;
+                  return (
+                    <tr key={m.id}>
+                      <td style={{fontWeight:700,color:'var(--gold-dark)',width:'36px'}}>{i+1}</td>
+                      <td>
+                        <div className="member-cell">
+                          <div className="avatar" style={{background:getAvatarColor(m.id)}}>{getInitials(m.prenom, m.nom)}</div>
+                          <div className="member-info">
+                            <span>{m.prenom} {m.nom}</span>
+                            <small>DN: {new Date(m.dateNaissance).toLocaleDateString('fr-SN')}</small>
+                          </div>
+                        </div>
+                      </td>
+                      <td><span style={{fontFamily:'monospace',fontSize:'12px',background:'rgba(201,168,76,0.1)',padding:'3px 8px',borderRadius:'6px',color:'var(--gold-dark)',fontWeight:600}}>{m.numeroCarte}</span></td>
+                      <td><span className="badge badge-green">{m.count} fois</span></td>
+                      <td><span className="total-amount">{formatCFA(m.total)}</span></td>
+                      <td>
+                        <div style={{display:'flex',alignItems:'center',gap:'8px'}}>
+                          <div style={{flex:1,height:'6px',background:'rgba(201,168,76,0.1)',borderRadius:'10px',overflow:'hidden',minWidth:'60px'}}>
+                            <div style={{width:`${pct}%`,height:'100%',background:'linear-gradient(90deg,var(--gold),var(--gold-light))',borderRadius:'10px',transition:'width 0.5s ease'}} />
+                          </div>
+                          <span style={{fontSize:'12px',fontWeight:600,color:'var(--gold-dark)',minWidth:'38px'}}>{pct}%</span>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {memberSummary.length > 0 && (
+          <div style={{marginTop:'20px',padding:'16px 20px',borderRadius:'12px',background:'linear-gradient(135deg,rgba(201,168,76,0.1),rgba(201,168,76,0.05))',border:'1px solid rgba(201,168,76,0.2)',display:'flex',justifyContent:'space-between',flexWrap:'wrap',gap:'12px'}}>
+            <span style={{fontWeight:700,color:'var(--text-main)',fontSize:'14px'}}>🏦 Total Caisse</span>
+            <span style={{fontFamily:'Playfair Display,serif',fontWeight:700,fontSize:'20px',color:'var(--gold-dark)'}}>{formatCFA(totalCaisse)}</span>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── RENDER ───────────────────────────────────────────────────────────────────
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
